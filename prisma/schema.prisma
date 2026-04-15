@@ -1,0 +1,51 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+  // url = env("DATABASE_URL")
+}
+
+model User{
+  id Int @id @default(autoincrement())
+  email String @unique
+  passqord String
+  createAt DateTime @default(now()) @map("created_at")
+}
+
+model Species{
+  id Int @id @default (autoincrement())
+  commonName String @map("common_name")
+  group String // eg ave reptil mamifero
+  imageUrl String? @map("image_url")
+  createAt DateTime @default(now()) @map("created_at")
+
+  // relación 1-n una especie - avistamientos
+  sightings Sighting[]
+
+  @@map("species") //se asigna al modelo un nombre diferente en mysql
+}
+
+model Sighting{
+  id Int @id @default(autoincrement())
+  quantity Int @default(1)
+  latitude Float
+  longitude Float
+  observedAt DateTime @default(now()) @map("observed_at")
+  status String @default("vivo") // vivo, herido, muerto
+  notes String? @db.Text
+  photoPath String? @map("photo_path")
+
+  //relaciones con especies
+  species Species @relation(fields: [speciesId], references: [id])
+  speciesId Int @map("species_id")
+
+  @@map("sightings") //se asigna al modelo un nombre diferente en mysql
+}
